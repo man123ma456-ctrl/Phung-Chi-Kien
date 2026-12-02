@@ -1,0 +1,104 @@
+{
+    "profile": {
+        "full_name": "Phung Chi Kien",
+        "job_title": "Data Analyst",
+        "data_of_birth": "2007-07-12",
+        "email": "man123ma456@gmail.com",
+        "phone": "0968642007",
+        "address": "Ha Noi",
+        "about_me": "Sinh vien yeu thich phan tich du lieu",
+        "career_objective": "Tro thanh Data Analyst",
+        "github_url": "https://github.com/example",
+        "linkedin_url": "https://linkedin.com/in/example",
+        "portfolio_url": "https://example.com",
+        "avatar_url": "https://example.com/avatar.jpg"
+    },
+    "skills": [
+        {
+            "skill_id": 1,
+            "skill_name": "Python",
+            "skill_category": "Programming",
+            "experience_months": 6,
+            "last_used_date": "2026-11-01",
+            "related_projects": "P01,P02"
+        },
+        {
+            "skill_id": 2,
+            "skill_name": "SQL",
+            "skill_category": "Database",
+            "experience_months": 4,
+            "last_used_date": "2026-10-20",
+            "related_projects": "P01"
+        },
+        {
+            "skill_id": 3,
+            "skill_name": "Excel",
+            "skill_category": "Analysis",
+            "experience_months": 8,
+            "last_used_date": "2026-11-05",
+            "related_projects": "P02"
+        },
+        {
+            "skill_id": 4,
+            "skill_name": "Power BI",
+            "skill_category": "Visualization",
+            "experience_months": 5,
+            "last_used_date": "2026-11-10",
+            "related_projects": "P02"
+        }
+    ],
+    "education": [
+        {
+            "education_id": 1,
+            "school": "FPT Polytechnic",
+            "major": "Phan tich du lieu",
+            "degree": "Bachelor",
+            "start_date": "2025-05-12",
+            "end_date": "unknown",
+            "subjects": [
+                {
+                    "subject_name": "Python",
+                    "gpa": 8.5,
+                    "semester": 1
+                },
+                {
+                    "subject_name": "Database",
+                    "gpa": 8.0,
+                    "semester": 2
+                },
+                {
+                    "subject_name": "Statistics",
+                    "gpa": 8.2,
+                    "semester": 2
+                }
+            ]
+        }
+    ],
+    "projects": [
+        {
+            "project_id": "P01",
+            "project_name": "Sales Analysis",
+            "project_category": "Data Analysis",
+            "description": "Phan tich doanh thu bang Python",
+            "start_date": "2027-01-01",
+            "end_date": "2027-02-01",
+            "team_size": 2,
+            "technologies": "Python,SQL",
+            "github_url": NaN,
+            "demo_url": NaN
+        },
+        {
+            "project_id": "P02",
+            "project_name": "Sales Dashboard",
+            "project_category": "Visualization",
+            "description": "Xay dung dashboard bang Power BI",
+            "start_date": "2027-03-01",
+            "end_date": "2027-04-01",
+            "team_size": 3,
+            "technologies": "Excel,Power BI",
+            "github_url": NaN,
+            "demo_url": NaN
+        }
+    ],
+    "certificates": []
+}
