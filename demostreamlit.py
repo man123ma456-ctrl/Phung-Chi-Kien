@@ -407,7 +407,7 @@ with tab_projects:
             "category": p["project_category"],
         } for p in filtered])
         fig_p = go.Figure()
-        for cat, sub in pdf.groupby("category"):-0
+        for cat, sub in pdf.groupby("category"):
             fig_p.add_trace(go.Scatter(
                 x=sub["rows"], y=sub["cols"], mode="markers+text",
                 text=sub["name"], textposition="top center", name=cat,
