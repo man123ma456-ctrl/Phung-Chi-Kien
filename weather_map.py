@@ -11,7 +11,7 @@ from streamlit_folium import st_folium
 st.set_page_config(page_title="Bản đồ & Thời tiết", layout="wide")
 
 TINH = "Bắc Ninh"
-GEOJSON_PATH = "data/tinh.geojson"
+GEOJSON_PATH = "tinh.geojson"
 
 DIEM = {
     "Thành phố Bắc Giang": (21.2819, 106.1975),
