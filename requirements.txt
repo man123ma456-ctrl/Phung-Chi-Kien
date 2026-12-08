@@ -4,3 +4,4 @@ requests
 folium
 streamlit-folium
 plotly
+plotly>=5.24.0
