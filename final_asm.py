@@ -6,6 +6,7 @@ from datetime import datetime
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 
 
 # ==========================================
@@ -213,7 +214,8 @@ menu = st.sidebar.radio(
         "💼 Projects",
         "🎓 Education",
         "📜 Certificates",
-        "📈 Analytics"
+        "📈 Analytics",
+        "🗺️ Geographical Map"
     ]
 )
 
@@ -695,6 +697,124 @@ elif menu == "📈 Analytics":
 
             st.plotly_chart(fig, use_container_width=True)
 
+
+# ==========================================
+# GEOGRAPHICAL VISUALIZATION
+# ==========================================
+
+elif menu == "🗺️ Geographical Map":
+
+    st.title("🗺️ Geographical Visualization")
+    st.caption("Interactive map of wards in Bac Ninh Province")
+
+    # Find GeoJSON file
+    geojson_path = BASE_DIR / "data" / "tinh.geojson"
+
+    if not geojson_path.exists():
+        # Fallback if the file is in the root directory
+        geojson_path = BASE_DIR / "tinh.geojson"
+
+    if not geojson_path.exists():
+        st.error("Cannot find tinh.geojson.")
+        st.info(
+            "Please upload tinh.geojson into the data folder "
+            "or the same folder as final_asm.py."
+        )
+        st.stop()
+
+    try:
+        with open(geojson_path, "r", encoding="utf-8") as file:
+            geojson_data = json.load(file)
+
+        features = geojson_data.get("features", [])
+
+        if not features:
+            st.warning("GeoJSON does not contain any features.")
+            st.stop()
+
+        # Get ward names from GeoJSON properties
+        ward_names = []
+
+        for feature in features:
+            properties = feature.get("properties", {})
+            ward_name = properties.get("ten_file", "Unknown")
+
+            ward_names.append(ward_name)
+
+        unique_wards = sorted(set(ward_names))
+
+        st.metric("Total GeoJSON features", len(features))
+        st.metric("Unique source files", len(unique_wards))
+
+        # Ward selector
+        selected_ward = st.selectbox(
+            "Select an area",
+            ["All areas"] + unique_wards
+        )
+
+        # Filter GeoJSON features
+        if selected_ward != "All areas":
+            filtered_features = [
+                feature for feature in features
+                if feature.get("properties", {}).get("ten_file")
+                == selected_ward
+            ]
+        else:
+            filtered_features = features
+
+        filtered_geojson = {
+            "type": "FeatureCollection",
+            "features": filtered_features
+        }
+
+        locations = [
+            feature.get("properties", {}).get("ten_file", "Unknown")
+            for feature in filtered_features
+        ]
+
+        # Draw interactive map
+        fig = go.Figure(
+            go.Choroplethmapbox(
+                geojson=filtered_geojson,
+                locations=locations,
+                z=[1] * len(locations),
+                featureidkey="properties.ten_file",
+                colorscale=[
+                    [0, "#60A5FA"],
+                    [1, "#2563EB"]
+                ],
+                marker_opacity=0.65,
+                marker_line_width=1,
+                marker_line_color="white",
+                showscale=False,
+                hovertemplate=(
+                    "<b>%{location}</b><extra></extra>"
+                )
+            )
+        )
+
+        fig.update_layout(
+            mapbox_style="open-street-map",
+            mapbox_zoom=7,
+            mapbox_center={
+                "lat": 21.15,
+                "lon": 106.1
+            },
+            margin={"r": 0, "t": 10, "l": 0, "b": 0},
+            height=650
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+        st.success(
+            f"Displaying {len(filtered_features)} geographic features."
+        )
+
+    except Exception as error:
+        st.error(f"Error loading map: {error}")
 
 # ==========================================
 # 13. FOOTER
