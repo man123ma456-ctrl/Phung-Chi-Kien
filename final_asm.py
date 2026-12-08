@@ -1,7 +1,6 @@
 
 import json
 from pathlib import Path
-from datetime import datetime
 
 import streamlit as st
 import pandas as pd
@@ -9,9 +8,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 
-# ==========================================
-# 1. CONFIGURATION
-# ==========================================
+# =====================================================
+# 1. PAGE CONFIG
+# =====================================================
 
 st.set_page_config(
     page_title="Phung Chi Kien | Data Analyst",
@@ -21,36 +20,51 @@ st.set_page_config(
 )
 
 
-# ==========================================
-# 2. LOAD JSON DATA
-# ==========================================
+# =====================================================
+# 2. FILE PATHS
+# =====================================================
 
 BASE_DIR = Path(__file__).resolve().parent
+
 DATA_PATH = BASE_DIR / "All_Data(1).json"
+
+GEOJSON_PATH = BASE_DIR / "data" / "tinh.geojson"
+
+# Fallback if GeoJSON is stored in the root folder
+if not GEOJSON_PATH.exists():
+    GEOJSON_PATH = BASE_DIR / "tinh.geojson"
+
+
+# =====================================================
+# 3. LOAD DATA
+# =====================================================
 
 @st.cache_data
 def load_data():
     with open(DATA_PATH, "r", encoding="utf-8") as file:
         return json.load(file)
 
-data = load_data()
+
+@st.cache_data
+def load_geojson(path):
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
 
 
 try:
     data = load_data()
+
 except FileNotFoundError:
-    st.error("Không tìm thấy file All_data(1).json.")
-    st.info("Hãy đặt file JSON cùng thư mục với final_asm.py.")
+    st.error("Không tìm thấy All_Data(1).json.")
+    st.info("Kiểm tra tên file và vị trí trong GitHub.")
     st.stop()
+
 except json.JSONDecodeError as error:
     st.error(f"File JSON không hợp lệ: {error}")
     st.stop()
 
 
-# ==========================================
-# 3. EXTRACT DATA
-# ==========================================
-
+# Extract data
 profile = data.get("profile", {})
 story = data.get("story", [])
 skills = pd.DataFrame(data.get("skills", []))
@@ -59,35 +73,34 @@ education = data.get("education", [])
 certificates = data.get("certificates", [])
 
 
-
-# ==========================================
-# 4. CUSTOM CSS - LIGHT THEME
-# ==========================================
+# =====================================================
+# 4. LIGHT THEME CSS
+# =====================================================
 
 st.markdown("""
 <style>
-    /* Main background */
     .stApp {
         background-color: #F4F7FB;
         color: #243247;
     }
 
-    /* Sidebar */
     [data-testid="stSidebar"] {
         background-color: #E8EFF8;
         border-right: 1px solid #D5DFEC;
     }
 
     [data-testid="stSidebar"] * {
-        color: #243247 !important;
-    }
-
-    /* Main text */
-    h1, h2, h3, h4, p, label {
         color: #243247;
     }
 
-    /* Hero banner */
+    h1, h2, h3, h4 {
+        color: #173B70;
+    }
+
+    p, label {
+        color: #344B67;
+    }
+
     .hero {
         padding: 35px;
         border-radius: 18px;
@@ -99,12 +112,10 @@ st.markdown("""
     .hero h1 {
         color: #173B70;
         font-size: 42px;
-        margin-bottom: 5px;
     }
 
     .hero h3 {
         color: #1769AA;
-        font-weight: 600;
     }
 
     .hero p {
@@ -112,16 +123,12 @@ st.markdown("""
         font-size: 16px;
     }
 
-    /* Section title */
     .section-title {
         color: #1769AA;
         font-size: 27px;
         font-weight: bold;
-        margin-top: 15px;
-        margin-bottom: 15px;
     }
 
-    /* Information cards */
     .info-card {
         background-color: #FFFFFF;
         padding: 20px;
@@ -138,12 +145,6 @@ st.markdown("""
         color: #344B67;
     }
 
-    .small-text {
-        color: #64748B;
-        font-size: 13px;
-    }
-
-    /* Metric cards */
     [data-testid="stMetric"] {
         background-color: #FFFFFF;
         border: 1px solid #D5DFEC;
@@ -159,48 +160,16 @@ st.markdown("""
         color: #1769AA !important;
     }
 
-    /* Dataframes */
-    [data-testid="stDataFrame"] {
-        background-color: #FFFFFF;
-        border-radius: 10px;
-    }
-
-    /* Buttons */
-    .stButton button {
-        background-color: #1769AA;
-        color: white;
-        border-radius: 8px;
-        border: none;
-    }
-
-    .stButton button:hover {
-        background-color: #12548A;
-        color: white;
-    }
-
-    /* Links */
-    a {
-        color: #1769AA !important;
-        font-weight: 600;
-    }
-
-    /* Divider */
     hr {
         border-color: #D5DFEC;
-    }
-
-    /* Alert boxes */
-    [data-testid="stAlert"] {
-        border-radius: 10px;
     }
 </style>
 """, unsafe_allow_html=True)
 
 
-
-# ==========================================
-# 5. SIDEBAR NAVIGATION
-# ==========================================
+# =====================================================
+# 5. SIDEBAR
+# =====================================================
 
 st.sidebar.title("📊 MY PORTFOLIO")
 st.sidebar.caption("Data Analyst Portfolio")
@@ -221,7 +190,7 @@ menu = st.sidebar.radio(
 
 st.sidebar.divider()
 
-st.sidebar.markdown("### Contact")
+st.sidebar.subheader("Contact")
 
 if profile.get("email"):
     st.sidebar.write(f"📧 {profile['email']}")
@@ -232,44 +201,43 @@ if profile.get("phone"):
 if profile.get("address"):
     st.sidebar.write(f"📍 {profile['address']}")
 
-if profile.get("github_url"):
-    st.sidebar.markdown(f"[GitHub]({profile['github_url']})")
+github_url = profile.get("github_url")
 
-if profile.get("linkedin_url"):
-    st.sidebar.markdown(f"[LinkedIn]({profile['linkedin_url']})")
+if github_url and "example.com" not in github_url:
+    st.sidebar.markdown(f"[GitHub]({github_url})")
+
+linkedin_url = profile.get("linkedin_url")
+
+if linkedin_url and "example.com" not in linkedin_url:
+    st.sidebar.markdown(f"[LinkedIn]({linkedin_url})")
 
 
-# ==========================================
-# 6. OVERVIEW PAGE
-# ==========================================
+# =====================================================
+# 6. OVERVIEW
+# =====================================================
 
 if menu == "🏠 Overview":
 
-    st.markdown(f"""
-    <div class="hero">
-        <h1>{profile.get('full_name', 'My Portfolio')}</h1>
-        <h3>{profile.get('job_title', 'Data Analyst')}</h3>
-        <p>{profile.get('about_me', '')}</p>
-        <p>🎯 {profile.get('career_objective', '')}</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="hero">
+            <h1>{profile.get('full_name', 'My Portfolio')}</h1>
+            <h3>{profile.get('job_title', 'Data Analyst')}</h3>
+            <p>{profile.get('about_me', '')}</p>
+            <p>🎯 {profile.get('career_objective', '')}</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
-    st.markdown('<div class="section-title">Portfolio Overview</div>',
-                unsafe_allow_html=True)
+    st.title("Portfolio Overview")
 
-    col1, col2, col3, col4 = st.columns(4)
+    c1, c2, c3, c4 = st.columns(4)
 
-    with col1:
-        st.metric("Total Skills", len(skills))
-
-    with col2:
-        st.metric("Total Projects", len(projects))
-
-    with col3:
-        st.metric("Certificates", len(certificates))
-
-    with col4:
-        st.metric("Education", len(education))
+    c1.metric("Total Skills", len(skills))
+    c2.metric("Total Projects", len(projects))
+    c3.metric("Certificates", len(certificates))
+    c4.metric("Education", len(education))
 
     st.divider()
 
@@ -279,7 +247,8 @@ if menu == "🏠 Overview":
 
     with col1:
         st.write(profile.get("about_me", ""))
-        st.write("**Career Objective:**")
+
+        st.markdown("### Career Objective")
         st.write(profile.get("career_objective", ""))
 
     with col2:
@@ -287,9 +256,9 @@ if menu == "🏠 Overview":
             f"""
             <div class="info-card">
                 <h3>Personal Information</h3>
-                <p>📍 {profile.get('address', 'Not provided')}</p>
-                <p>📧 {profile.get('email', 'Not provided')}</p>
-                <p>📱 {profile.get('phone', 'Not provided')}</p>
+                <p>📍 {profile.get('address', 'N/A')}</p>
+                <p>📧 {profile.get('email', 'N/A')}</p>
+                <p>📱 {profile.get('phone', 'N/A')}</p>
             </div>
             """,
             unsafe_allow_html=True
@@ -304,23 +273,22 @@ if menu == "🏠 Overview":
 
         for i, (_, skill) in enumerate(skills.iterrows()):
             with skill_cols[i % len(skill_cols)]:
-                st.info(f"**{skill['skill_name']}**")
+                st.info(skill["skill_name"])
 
     st.subheader("🚀 Featured Projects")
 
     if not projects.empty:
         for _, project in projects.head(3).iterrows():
             with st.container(border=True):
-                st.markdown(f"### {project.get('project_name', 'Project')}")
-                st.write(project.get("description", ""))
-                st.caption(
-                    f"Category: {project.get('project_category', 'N/A')}"
+                st.markdown(
+                    f"### {project.get('project_name', 'Project')}"
                 )
+                st.write(project.get("description", ""))
 
 
-# ==========================================
-# 7. MY STORY PAGE
-# ==========================================
+# =====================================================
+# 7. MY STORY
+# =====================================================
 
 elif menu == "📖 My Story":
 
@@ -330,27 +298,31 @@ elif menu == "📖 My Story":
     for i, item in enumerate(story, start=1):
 
         with st.container(border=True):
-            st.subheader(f"{i}. {item.get('question', '')}")
+            st.subheader(
+                f"{i}. {item.get('question', '')}"
+            )
             st.write(item.get("answer", ""))
 
 
-# ==========================================
-# 8. SKILLS PAGE
-# ==========================================
+# =====================================================
+# 8. SKILLS
+# =====================================================
 
 elif menu == "🛠️ Skills":
 
     st.title("🛠️ Technical Skills")
 
     if skills.empty:
-        st.warning("Chưa có dữ liệu kỹ năng.")
+        st.warning("No skill data available.")
+
     else:
         col1, col2 = st.columns(2)
 
         with col1:
-            st.subheader("Skills Overview")
+            st.subheader("Skills by Category")
 
             if "skill_category" in skills.columns:
+
                 category_data = (
                     skills.groupby("skill_category")
                     .size()
@@ -362,34 +334,39 @@ elif menu == "🛠️ Skills":
                     names="skill_category",
                     values="Number of Skills",
                     hole=0.45,
-                    title="Skills by Category"
+                    title="Skills Distribution"
                 )
 
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
 
         with col2:
-            st.subheader("Learning Experience")
+            st.subheader("Experience by Skill")
 
             if "experience_months" in skills.columns:
+
                 fig = px.bar(
                     skills,
                     x="skill_name",
                     y="experience_months",
                     color="skill_category",
-                    title="Experience by Skill",
+                    title="Experience Months",
                     labels={
                         "skill_name": "Skill",
                         "experience_months": "Months"
                     }
                 )
 
-                st.plotly_chart(fig, use_container_width=True)
-
-        st.divider()
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
 
         st.subheader("Detailed Skills")
 
-        display_columns = [
+        columns = [
             col for col in [
                 "skill_name",
                 "skill_category",
@@ -400,23 +377,23 @@ elif menu == "🛠️ Skills":
         ]
 
         st.dataframe(
-            skills[display_columns],
+            skills[columns],
             use_container_width=True,
             hide_index=True
         )
 
 
-# ==========================================
-# 9. PROJECTS PAGE
-# ==========================================
+# =====================================================
+# 9. PROJECTS
+# =====================================================
 
 elif menu == "💼 Projects":
 
     st.title("💼 My Projects")
-    st.caption("Data Analytics and Visualization Projects")
 
     if projects.empty:
-        st.warning("Chưa có dữ liệu dự án.")
+        st.warning("No project data available.")
+
     else:
         categories = ["All"]
 
@@ -426,7 +403,7 @@ elif menu == "💼 Projects":
             )
 
         selected_category = st.selectbox(
-            "Filter by project category",
+            "Filter by category",
             categories
         )
 
@@ -434,7 +411,8 @@ elif menu == "💼 Projects":
 
         if selected_category != "All":
             filtered_projects = filtered_projects[
-                filtered_projects["project_category"] == selected_category
+                filtered_projects["project_category"]
+                == selected_category
             ]
 
         for _, project in filtered_projects.iterrows():
@@ -451,22 +429,21 @@ elif menu == "💼 Projects":
 
                 with col1:
                     st.write(
-                        f"**Category:** {project.get('project_category', 'N/A')}"
+                        f"**Category:** "
+                        f"{project.get('project_category', 'N/A')}"
                     )
-
                     st.write(
-                        f"**Technologies:** {project.get('technologies', 'N/A')}"
+                        f"**Technologies:** "
+                        f"{project.get('technologies', 'N/A')}"
                     )
 
                 with col2:
                     st.write(
-                        f"**Start date:** {project.get('start_date', 'N/A')}"
+                        f"**Start:** {project.get('start_date', 'N/A')}"
                     )
-
                     st.write(
-                        f"**End date:** {project.get('end_date', 'N/A')}"
+                        f"**End:** {project.get('end_date', 'N/A')}"
                     )
-
                     st.write(
                         f"**Team size:** {project.get('team_size', 'N/A')}"
                     )
@@ -481,92 +458,92 @@ elif menu == "💼 Projects":
                     st.markdown(f"[Live Demo]({demo})")
 
 
-# ==========================================
-# 10. EDUCATION PAGE
-# ==========================================
+# =====================================================
+# 10. EDUCATION
+# =====================================================
 
 elif menu == "🎓 Education":
 
     st.title("🎓 Education")
 
     if not education:
-        st.warning("Chưa có dữ liệu học vấn.")
-    else:
-        for edu in education:
+        st.warning("No education data available.")
 
-            with st.container(border=True):
+    for edu in education:
 
-                st.subheader(edu.get("school", "School"))
+        with st.container(border=True):
 
-                st.write(f"**Major:** {edu.get('major', 'N/A')}")
-                st.write(f"**Degree:** {edu.get('degree', 'N/A')}")
+            st.subheader(edu.get("school", "School"))
 
-                st.write(
-                    f"**Start date:** {edu.get('start_date', 'N/A')}"
+            st.write(f"**Major:** {edu.get('major', 'N/A')}")
+            st.write(f"**Degree:** {edu.get('degree', 'N/A')}")
+            st.write(f"**Start date:** {edu.get('start_date', 'N/A')}")
+
+            end_date = edu.get("end_date", "unknown")
+
+            if end_date and str(end_date).lower() != "unknown":
+                st.write(f"**End date:** {end_date}")
+            else:
+                st.write("**End date:** Currently studying")
+
+            subjects = edu.get("subjects", [])
+
+            if subjects:
+                subject_df = pd.DataFrame(subjects)
+
+                st.subheader("Academic Performance")
+
+                st.dataframe(
+                    subject_df,
+                    use_container_width=True,
+                    hide_index=True
                 )
 
-                end_date = edu.get("end_date", "unknown")
+                if {"subject_name", "gpa"}.issubset(subject_df.columns):
 
-                if end_date and end_date.lower() != "unknown":
-                    st.write(f"**End date:** {end_date}")
-                else:
-                    st.write("**End date:** Currently studying")
-
-                subjects = edu.get("subjects", [])
-
-                if subjects:
-                    st.markdown("### Academic Performance")
-
-                    subject_df = pd.DataFrame(subjects)
-
-                    st.dataframe(
+                    fig = px.bar(
                         subject_df,
-                        use_container_width=True,
-                        hide_index=True
+                        x="subject_name",
+                        y="gpa",
+                        color="gpa",
+                        range_y=[0, 10],
+                        title="GPA by Subject"
                     )
 
-                    if "subject_name" in subject_df.columns and "gpa" in subject_df.columns:
-                        fig = px.bar(
-                            subject_df,
-                            x="subject_name",
-                            y="gpa",
-                            color="gpa",
-                            title="GPA by Subject",
-                            range_y=[0, 10]
-                        )
-
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
+                    st.plotly_chart(
+                        fig,
+                        use_container_width=True
+                    )
 
 
-# ==========================================
-# 11. CERTIFICATES PAGE
-# ==========================================
+# =====================================================
+# 11. CERTIFICATES
+# =====================================================
 
 elif menu == "📜 Certificates":
 
     st.title("📜 Certificates")
 
     if not certificates:
-        st.warning("Chưa có dữ liệu chứng chỉ.")
+        st.warning("No certificate data available.")
+
     else:
         cert_df = pd.DataFrame(certificates)
 
         if "cert_category" in cert_df.columns:
-            cert_categories = ["All"] + sorted(
+
+            categories = ["All"] + sorted(
                 cert_df["cert_category"].dropna().unique().tolist()
             )
 
-            selected_cert = st.selectbox(
-                "Filter certificates",
-                cert_categories
+            selected_category = st.selectbox(
+                "Filter by category",
+                categories
             )
 
-            if selected_cert != "All":
+            if selected_category != "All":
                 cert_df = cert_df[
-                    cert_df["cert_category"] == selected_cert
+                    cert_df["cert_category"] == selected_category
                 ]
 
         for _, cert in cert_df.iterrows():
@@ -578,7 +555,8 @@ elif menu == "📜 Certificates":
                 )
 
                 st.write(
-                    f"**Organization:** {cert.get('issuing_organization', 'N/A')}"
+                    f"**Organization:** "
+                    f"{cert.get('issuing_organization', 'N/A')}"
                 )
 
                 st.write(
@@ -589,91 +567,202 @@ elif menu == "📜 Certificates":
                     f"**Issue date:** {cert.get('issue_date', 'N/A')}"
                 )
 
-                credential_url = cert.get("credential_url")
+                url = cert.get("credential_url")
 
-                if credential_url:
+                if url:
                     st.markdown(
-                        f"[🔗 Verify Certificate]({credential_url})"
+                        f"[🔗 Verify Certificate]({url})"
                     )
 
 
-# ==========================================
-# 12. ANALYTICS PAGE
-# ==========================================
+# =====================================================
+# 12. INTERACTIVE ANALYTICS DASHBOARD
+# =====================================================
 
 elif menu == "📈 Analytics":
 
-    st.title("📈 Portfolio Analytics")
+    st.title("📈 Interactive Analytics Dashboard")
 
     st.caption(
-        "An overview of skills, projects, education and learning progress."
+        "Explore skills, projects and certificates using interactive filters."
     )
+
+    # -----------------------------
+    # FILTERS
+    # -----------------------------
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.metric("Number of Skills", len(skills))
-        st.metric("Number of Projects", len(projects))
+
+        if not skills.empty and "skill_category" in skills.columns:
+
+            skill_categories = ["All"] + sorted(
+                skills["skill_category"].dropna().unique().tolist()
+            )
+
+            selected_skill_category = st.selectbox(
+                "Select skill category",
+                skill_categories
+            )
+
+        else:
+            selected_skill_category = "All"
 
     with col2:
-        st.metric("Number of Certificates", len(certificates))
-        st.metric("Education Records", len(education))
+
+        if not projects.empty and "project_category" in projects.columns:
+
+            project_categories = ["All"] + sorted(
+                projects["project_category"].dropna().unique().tolist()
+            )
+
+            selected_project_category = st.selectbox(
+                "Select project category",
+                project_categories
+            )
+
+        else:
+            selected_project_category = "All"
+
+    # Apply filters
+
+    filtered_skills = skills.copy()
+    filtered_projects = projects.copy()
+
+    if (
+        selected_skill_category != "All"
+        and "skill_category" in filtered_skills.columns
+    ):
+        filtered_skills = filtered_skills[
+            filtered_skills["skill_category"]
+            == selected_skill_category
+        ]
+
+    if (
+        selected_project_category != "All"
+        and "project_category" in filtered_projects.columns
+    ):
+        filtered_projects = filtered_projects[
+            filtered_projects["project_category"]
+            == selected_project_category
+        ]
 
     st.divider()
 
-    st.subheader("1. Skills Distribution")
+    # -----------------------------
+    # KPI CARDS
+    # -----------------------------
 
-    if not skills.empty and "skill_category" in skills.columns:
+    c1, c2, c3, c4 = st.columns(4)
 
-        fig = px.histogram(
-            skills,
-            x="skill_category",
-            color="skill_category",
-            title="Number of Skills by Category"
-        )
+    c1.metric("Skills", len(filtered_skills))
+    c2.metric("Projects", len(filtered_projects))
+    c3.metric("Certificates", len(certificates))
+    c4.metric("Education", len(education))
 
-        st.plotly_chart(fig, use_container_width=True)
+    st.divider()
 
-    st.subheader("2. Experience Analysis")
+    # -----------------------------
+    # SKILLS CHART
+    # -----------------------------
 
-    if not skills.empty and "experience_months" in skills.columns:
+    st.subheader("1. Experience by Skill")
+
+    if (
+        not filtered_skills.empty
+        and "experience_months" in filtered_skills.columns
+    ):
 
         fig = px.bar(
-            skills.sort_values("experience_months", ascending=True),
-            x="experience_months",
-            y="skill_name",
-            orientation="h",
-            color="experience_months",
+            filtered_skills,
+            x="skill_name",
+            y="experience_months",
+            color="skill_category",
             title="Experience Months by Skill",
             labels={
-                "experience_months": "Months",
-                "skill_name": "Skill"
-            }
+                "skill_name": "Skill",
+                "experience_months": "Months"
+            },
+            text="experience_months"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
 
-    st.subheader("3. Project Categories")
+    else:
+        st.info("No skill data for this filter.")
 
-    if not projects.empty and "project_category" in projects.columns:
+    # -----------------------------
+    # SKILL CATEGORY CHART
+    # -----------------------------
 
-        project_count = (
-            projects.groupby("project_category")
+    st.subheader("2. Skills Distribution")
+
+    if (
+        not filtered_skills.empty
+        and "skill_category" in filtered_skills.columns
+    ):
+
+        category_data = (
+            filtered_skills.groupby("skill_category")
+            .size()
+            .reset_index(name="Number of Skills")
+        )
+
+        fig = px.pie(
+            category_data,
+            names="skill_category",
+            values="Number of Skills",
+            hole=0.45,
+            title="Skills by Category"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    # -----------------------------
+    # PROJECT CHART
+    # -----------------------------
+
+    st.subheader("3. Project Distribution")
+
+    if (
+        not filtered_projects.empty
+        and "project_category" in filtered_projects.columns
+    ):
+
+        project_data = (
+            filtered_projects.groupby("project_category")
             .size()
             .reset_index(name="Number of Projects")
         )
 
-        fig = px.pie(
-            project_count,
-            names="project_category",
-            values="Number of Projects",
-            title="Project Distribution",
-            hole=0.4
+        fig = px.bar(
+            project_data,
+            x="project_category",
+            y="Number of Projects",
+            color="project_category",
+            title="Projects by Category"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
 
-    st.subheader("4. Certificates by Category")
+    else:
+        st.info("No project data for this filter.")
+
+    # -----------------------------
+    # CERTIFICATE CHART
+    # -----------------------------
+
+    st.subheader("4. Certificate Distribution")
 
     if certificates:
 
@@ -681,155 +770,201 @@ elif menu == "📈 Analytics":
 
         if "cert_category" in cert_df.columns:
 
-            cert_count = (
+            cert_data = (
                 cert_df.groupby("cert_category")
                 .size()
                 .reset_index(name="Number of Certificates")
             )
 
-            fig = px.bar(
-                cert_count,
-                x="cert_category",
-                y="Number of Certificates",
-                color="cert_category",
-                title="Certificate Distribution"
+            fig = px.pie(
+                cert_data,
+                names="cert_category",
+                values="Number of Certificates",
+                hole=0.4,
+                title="Certificates by Category"
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
 
-# ==========================================
-# GEOGRAPHICAL VISUALIZATION
-# ==========================================
+# =====================================================
+# 13. GEOGRAPHICAL VISUALIZATION
+# =====================================================
 
 elif menu == "🗺️ Geographical Map":
 
     st.title("🗺️ Geographical Visualization")
-    st.caption("Interactive map of wards in Bac Ninh Province")
 
-    # Find GeoJSON file
-    geojson_path = BASE_DIR / "data" / "tinh.geojson"
-
-    if not geojson_path.exists():
-        # Fallback if the file is in the root directory
-        geojson_path = BASE_DIR / "tinh.geojson"
-
-    if not geojson_path.exists():
-        st.error("Cannot find tinh.geojson.")
-        st.info(
-            "Please upload tinh.geojson into the data folder "
-            "or the same folder as final_asm.py."
-        )
-        st.stop()
-
-    try:
-        with open(geojson_path, "r", encoding="utf-8") as file:
-            geojson_data = json.load(file)
-
-        features = geojson_data.get("features", [])
-
-        if not features:
-            st.warning("GeoJSON does not contain any features.")
-            st.stop()
-
-        # Get ward names from GeoJSON properties
-        ward_names = []
-
-        for feature in features:
-            properties = feature.get("properties", {})
-            ward_name = properties.get("ten_file", "Unknown")
-
-            ward_names.append(ward_name)
-
-        unique_wards = sorted(set(ward_names))
-
-        st.metric("Total GeoJSON features", len(features))
-        st.metric("Unique source files", len(unique_wards))
-
-        # Ward selector
-        selected_ward = st.selectbox(
-            "Select an area",
-            ["All areas"] + unique_wards
-        )
-
-        # Filter GeoJSON features
-        if selected_ward != "All areas":
-            filtered_features = [
-                feature for feature in features
-                if feature.get("properties", {}).get("ten_file")
-                == selected_ward
-            ]
-        else:
-            filtered_features = features
-
-        filtered_geojson = {
-            "type": "FeatureCollection",
-            "features": filtered_features
-        }
-
-        locations = [
-            feature.get("properties", {}).get("ten_file", "Unknown")
-            for feature in filtered_features
-        ]
-
-        # Draw interactive map
-        
-fig = go.Figure(
-    go.Choroplethmap(
-        geojson=filtered_geojson,
-        locations=locations,
-        z=[1] * len(locations),
-        featureidkey="properties.ten_file",
-        colorscale=[
-            [0, "#60A5FA"],
-            [1, "#2563EB"]
-        ],
-        marker_opacity=0.65,
-        marker_line_width=1,
-        marker_line_color="white",
-        showscale=False,
-        hovertemplate="<b>%{location}</b><extra></extra>"
+    st.caption(
+        "Interactive map of wards in Bac Ninh Province"
     )
-)
 
-fig.update_layout(
-    map_style="open-street-map",
-    map_zoom=7,
-    map_center={
-        "lat": 21.15,
-        "lon": 106.1
-    },
-    margin={"r": 0, "t": 10, "l": 0, "b": 0},
-    height=650
-)
+    if not GEOJSON_PATH.exists():
 
-st.plotly_chart(
-    fig,
-    use_container_width=True
-)
+        st.error("Không tìm thấy file tinh.geojson.")
 
-
-        st.success(
-            f"Displaying {len(filtered_features)} geographic features."
+        st.info(
+            "Hãy kiểm tra file data/tinh.geojson "
+            "đã được upload lên GitHub chưa."
         )
 
-    except Exception as error:
-        st.error(f"Error loading map: {error}")
+    else:
 
-# ==========================================
-# 13. FOOTER
-# ==========================================
+        try:
+
+            geojson_data = load_geojson(str(GEOJSON_PATH))
+
+            features = geojson_data.get("features", [])
+
+            if not features:
+
+                st.warning("GeoJSON không có dữ liệu địa lý.")
+
+            else:
+
+                # Extract ward identifiers
+                ward_names = []
+
+                for feature in features:
+
+                    properties = feature.get("properties", {})
+
+                    ward_name = properties.get(
+                        "ten_file",
+                        "Unknown"
+                    )
+
+                    ward_names.append(ward_name)
+
+                unique_wards = sorted(set(ward_names))
+
+                # Summary
+                col1, col2 = st.columns(2)
+
+                col1.metric(
+                    "Total GeoJSON features",
+                    len(features)
+                )
+
+                col2.metric(
+                    "Unique source files",
+                    len(unique_wards)
+                )
+
+                st.divider()
+
+                # Ward filter
+                selected_ward = st.selectbox(
+                    "Select a ward",
+                    ["All areas"] + unique_wards
+                )
+
+                if selected_ward == "All areas":
+
+                    filtered_features = features
+
+                else:
+
+                    filtered_features = [
+                        feature
+                        for feature in features
+                        if feature.get("properties", {}).get(
+                            "ten_file"
+                        ) == selected_ward
+                    ]
+
+                filtered_geojson = {
+                    "type": "FeatureCollection",
+                    "features": filtered_features
+                }
+
+                locations = [
+                    feature.get("properties", {}).get(
+                        "ten_file",
+                        "Unknown"
+                    )
+                    for feature in filtered_features
+                ]
+
+                # Map
+                fig = go.Figure(
+                    go.Choroplethmap(
+                        geojson=filtered_geojson,
+                        locations=locations,
+                        z=[1] * len(locations),
+                        featureidkey="properties.ten_file",
+                        colorscale=[
+                            [0, "#93C5FD"],
+                            [1, "#2563EB"]
+                        ],
+                        marker_opacity=0.7,
+                        marker_line_width=1,
+                        marker_line_color="white",
+                        showscale=False,
+                        hovertemplate=(
+                            "<b>%{location}</b><extra></extra>"
+                        )
+                    )
+                )
+
+                fig.update_layout(
+                    map={
+                        "style": "open-street-map",
+                        "zoom": 7,
+                        "center": {
+                            "lat": 21.15,
+                            "lon": 106.1
+                        }
+                    },
+                    margin={
+                        "r": 0,
+                        "t": 10,
+                        "l": 0,
+                        "b": 0
+                    },
+                    height=650
+                )
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
+
+                st.success(
+                    f"Displaying {len(filtered_features)} geographic features."
+                )
+
+                st.caption(
+                    "Source: GeoJSON generated from gop_geojson.py"
+                )
+
+        except Exception as error:
+
+            st.error(
+                f"Error loading map: {error}"
+            )
+
+
+# =====================================================
+# 14. FOOTER
+# =====================================================
 
 st.divider()
 
 st.markdown(
     """
-    <div style="text-align:center; color:#8b949e; padding:15px;">
-        Built with Python & Streamlit
+    <div style="
+        text-align:center;
+        color:#64748B;
+        padding:20px;
+    ">
+        <b>Phung Chi Kien | Data Analyst Portfolio</b>
         <br>
-        Data Analyst Portfolio
+        Built with Python, Streamlit and Plotly
     </div>
     """,
     unsafe_allow_html=True
 )
-
