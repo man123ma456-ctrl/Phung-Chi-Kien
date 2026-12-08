@@ -773,41 +773,41 @@ elif menu == "🗺️ Geographical Map":
         ]
 
         # Draw interactive map
-        fig = go.Figure(
-            go.Choroplethmapbox(
-                geojson=filtered_geojson,
-                locations=locations,
-                z=[1] * len(locations),
-                featureidkey="properties.ten_file",
-                colorscale=[
-                    [0, "#60A5FA"],
-                    [1, "#2563EB"]
-                ],
-                marker_opacity=0.65,
-                marker_line_width=1,
-                marker_line_color="white",
-                showscale=False,
-                hovertemplate=(
-                    "<b>%{location}</b><extra></extra>"
-                )
-            )
-        )
+        
+fig = go.Figure(
+    go.Choroplethmap(
+        geojson=filtered_geojson,
+        locations=locations,
+        z=[1] * len(locations),
+        featureidkey="properties.ten_file",
+        colorscale=[
+            [0, "#60A5FA"],
+            [1, "#2563EB"]
+        ],
+        marker_opacity=0.65,
+        marker_line_width=1,
+        marker_line_color="white",
+        showscale=False,
+        hovertemplate="<b>%{location}</b><extra></extra>"
+    )
+)
 
-        fig.update_layout(
-            mapbox_style="open-street-map",
-            mapbox_zoom=7,
-            mapbox_center={
-                "lat": 21.15,
-                "lon": 106.1
-            },
-            margin={"r": 0, "t": 10, "l": 0, "b": 0},
-            height=650
-        )
+fig.update_layout(
+    map_style="open-street-map",
+    map_zoom=7,
+    map_center={
+        "lat": 21.15,
+        "lon": 106.1
+    },
+    margin={"r": 0, "t": 10, "l": 0, "b": 0},
+    height=650
+)
 
-        st.plotly_chart(
-            fig,
-            use_container_width=True
-        )
+st.plotly_chart(
+    fig,
+    use_container_width=True
+)
+
 
         st.success(
             f"Displaying {len(filtered_features)} geographic features."
