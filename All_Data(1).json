@@ -13,40 +13,101 @@
     "portfolio_url": "https://example.com",
     "avatar_url": "https://example.com/avatar.jpg"
   },
-  "skills": [
-    {
-      "skill_id": 1,
-      "skill_name": "Python",
-      "skill_category": "Programming",
-      "experience_months": 6,
-      "last_used_date": "2026-11-01",
-      "related_projects": "P01,P02"
-    },
-    {
-      "skill_id": 2,
-      "skill_name": "SQL",
-      "skill_category": "Database",
-      "experience_months": 4,
-      "last_used_date": "2026-10-20",
-      "related_projects": "P01"
-    },
-    {
-      "skill_id": 3,
-      "skill_name": "Excel",
-      "skill_category": "Analysis",
-      "experience_months": 8,
-      "last_used_date": "2026-11-05",
-      "related_projects": "P02"
-    },
-    {
-      "skill_id": 4,
-      "skill_name": "Power BI",
-      "skill_category": "Visualization",
-      "experience_months": 5,
-      "last_used_date": "2026-11-10",
-      "related_projects": "P02"
-    }
-  ],
+  "story": [
+        {
+            "question": "Điều gì đưa mình đến với dữ liệu?",
+            "answer": "Mình là sinh viên ngành Phân tích dữ liệu tại FPT Polytechnic. Mình thích dữ liệu vì nó biến những con số khô khan thành câu trả lời cho một câu hỏi cụ thể, ví dụ nhà sản xuất nào mang lại doanh thu cao nhất hay thời tiết ở quê nhà thay đổi ra sao. Từ Excel, Python, SQL đến Power BI, mỗi công cụ cho mình một cách nhìn mới vào cùng một bộ số liệu, và mục tiêu của mình là trở thành Data Analyst."
+        },
+        {
+            "question": "Khó khăn lớn nhất khi làm các lab",
+            "answer": "Khó nhất là những lần mình phải tự làm trọn cả quy trình chứ không chỉ viết code: đưa ứng dụng lên GitHub, deploy lên Streamlit Cloud, rồi xử lý dữ liệu bản đồ khi ranh giới phường/xã mới phải ghép thành một file GeoJSON gồm 99 phường/xã. Khi chuyển sang Tableau, việc cài TabPy và gọi API cũng làm mình bí vài lần chỉ vì một lỗi nhỏ trong công thức."
+        },
+        {
+            "question": "Mình đã vượt qua bằng cách nào?",
+            "answer": "Mình chia nhỏ vấn đề, đọc kỹ thông báo lỗi, thử từng bước một và hỏi khi cần. Chẳng hạn khi Tableau báo lỗi công thức, mình đơn giản hóa công thức trước rồi mới thêm dần các phần phức tạp."
+        },
+        {
+            "question": "Bài học và mục tiêu tiếp theo",
+            "answer": "Bài học lớn nhất là một sản phẩm dữ liệu chỉ có giá trị khi người khác mở ra và hiểu được, nên mình chú ý cả phần trình bày, link chia sẻ và dữ liệu sạch. Tiếp theo mình muốn học sâu hơn SQL và Power BI, làm thêm dự án phân tích với dữ liệu thật, và hoàn thiện CV này thành sản phẩm mình tự tin gửi cho nhà tuyển dụng."
+        }
+    ],
+    "skills": [
+        {
+            "skill_id": 1,
+            "skill_name": "Python",
+            "skill_category": "Programming",
+            "experience_months": 6,
+            "last_used_date": "2026-11-01",
+            "related_projects": [
+                "P01",
+                "P02"
+            ]
+        },
+        {
+            "skill_id": 2,
+            "skill_name": "SQL",
+            "skill_category": "Database",
+            "experience_months": 4,
+            "last_used_date": "2026-10-20",
+            "related_projects": [
+                "P01"
+            ]
+        },
+        {
+            "skill_id": 3,
+            "skill_name": "Excel",
+            "skill_category": "Analysis",
+            "experience_months": 8,
+            "last_used_date": "2026-11-05",
+            "related_projects": [
+                "P02"
+            ]
+        },
+        {
+            "skill_id": 4,
+            "skill_name": "Power BI",
+            "skill_category": "Visualization",
+            "experience_months": 5,
+            "last_used_date": "2026-11-10",
+            "related_projects": [
+                "P02"
+            ]
+        },
+        {
+            "skill_id": 5,
+            "skill_name": "Streamlit",
+            "skill_category": "Web App",
+            "experience_months": 3,
+            "last_used_date": "2026-12-07",
+            "related_projects": [
+                "P03",
+                "P04",
+                "P06"
+            ]
+        },
+        {
+            "skill_id": 6,
+            "skill_name": "Git/GitHub",
+            "skill_category": "Tools",
+            "experience_months": 3,
+            "last_used_date": "2026-12-07",
+            "related_projects": [
+                "P03",
+                "P04",
+                "P06"
+            ]
+        },
+        {
+            "skill_id": 7,
+            "skill_name": "Tableau",
+            "skill_category": "Visualization",
+            "experience_months": 2,
+            "last_used_date": "2026-12-08",
+            "related_projects": [
+                "P05"
+            ]
+        }
+    ],
   "education": [
     {
       "education_id": 1,
