@@ -24,36 +24,24 @@ st.set_page_config(
 # 2. LOAD JSON DATA
 # ==========================================
 
-import json
-from pathlib import Path
-import streamlit as st
-
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "All_data(1).json"
 
+
 @st.cache_data
 def load_data():
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(
-            f"Không tìm thấy file dữ liệu: {DATA_PATH.name}"
-        )
-
     with open(DATA_PATH, "r", encoding="utf-8") as file:
         return json.load(file)
 
+
 try:
     data = load_data()
-
 except FileNotFoundError:
-    st.error("Không tìm thấy file All_data(1).json trên Streamlit Cloud.")
-    st.info(
-        "Hãy kiểm tra xem file JSON đã được upload lên GitHub "
-        "và nằm cùng thư mục với final_asm.py chưa."
-    )
+    st.error("Không tìm thấy file All_data(1).json.")
+    st.info("Hãy đặt file JSON cùng thư mục với final_asm.py.")
     st.stop()
-
 except json.JSONDecodeError as error:
-    st.error(f"File JSON bị lỗi định dạng: {error}")
+    st.error(f"File JSON không hợp lệ: {error}")
     st.stop()
 
 
