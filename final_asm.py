@@ -37,7 +37,7 @@ st.write("📄 Các file Streamlit nhìn thấy:")
 for file in BASE_DIR.iterdir():
     st.write(file.name)
 
-DATA_PATH = BASE_DIR / "All_data(1).json"
+DATA_PATH = BASE_DIR / "All_Data(1).json"
 
 st.write("🔎 Đường dẫn JSON:", str(DATA_PATH))
 st.write("✅ File JSON tồn tại:", DATA_PATH.exists())
