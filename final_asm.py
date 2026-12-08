@@ -25,6 +25,23 @@ st.set_page_config(
 # ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
+
+import streamlit as st
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+
+st.write("📁 Thư mục ứng dụng:", str(BASE_DIR))
+st.write("📄 Các file Streamlit nhìn thấy:")
+
+for file in BASE_DIR.iterdir():
+    st.write(file.name)
+
+DATA_PATH = BASE_DIR / "All_data(1).json"
+
+st.write("🔎 Đường dẫn JSON:", str(DATA_PATH))
+st.write("✅ File JSON tồn tại:", DATA_PATH.exists())
+
 DATA_PATH = BASE_DIR / "All_data(1).json"
 
 
