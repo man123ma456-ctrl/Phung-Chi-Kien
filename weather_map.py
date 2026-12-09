@@ -11,7 +11,8 @@ from streamlit_folium import st_folium
 st.set_page_config(page_title="Bản đồ & Thời tiết", layout="wide")
 
 TINH = "Bắc Ninh"
-GEOJSON_PATH = "data/tinh.geojson"
+from pathlib import Path
+GEOJSON_PATH = Path(__file__).parent / "tinh.geojson"
 
 DIEM = {
     "Thành phố Bắc Giang": (21.2819, 106.1975),
@@ -45,11 +46,7 @@ def load_weather(lat, lon, start, end):
 
 
 st.title(f"Bản đồ hành chính & thời tiết – {TINH}")
-import os
-st.write("Thư mục chạy:", os.getcwd())
-st.write("Thư mục chứa weather_map.py:", os.listdir(os.path.dirname(os.path.abspath(__file__))))
-data_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-st.write("Trong data/:", os.listdir(data_dir) if os.path.isdir(data_dir) else "KHÔNG CÓ thư mục data")
+
 gj = load_geojson(GEOJSON_PATH)
 
 # ---- Thanh bên (bấm mũi tên >> ở góc trái trên cùng để mở) ----
