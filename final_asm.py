@@ -90,7 +90,7 @@ st.markdown("""
     }
 
     [data-testid="stSidebar"] * {
-        color: #243247;
+        color: #f54b42;
     }
 
     h1, h2, h3, h4 {
