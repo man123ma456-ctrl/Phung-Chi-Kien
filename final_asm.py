@@ -85,7 +85,7 @@ st.markdown("""
     }
 
     [data-testid="stSidebar"] {
-        background-color: #E8EFF8;
+        background-color: #f54b42;
         border-right: 1px solid #D5DFEC;
     }
 
