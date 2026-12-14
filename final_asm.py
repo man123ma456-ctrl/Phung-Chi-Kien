@@ -85,7 +85,7 @@ st.markdown("""
     }
 
     [data-testid="stSidebar"] {
-        background-color: #f54b42;
+        background-color: #4299f5;
         border-right: 1px solid #D5DFEC;
     }
 
@@ -104,7 +104,7 @@ st.markdown("""
     .hero {
         padding: 35px;
         border-radius: 18px;
-        background: linear-gradient(120deg, #DCEBFF, #C5DDFB);
+        background: linear-gradient(120deg, #C62828, #f54b42);
         margin-bottom: 25px;
         border: 1px solid #B5D0F0;
     }
